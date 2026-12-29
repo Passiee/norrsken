@@ -4,6 +4,8 @@ UFOs are stealing the northern lights ("norrsken" in Swedish). You are a moose w
 
 ![The moose fights the mothership under the northern lights](docs/screenshot.png)
 
+**[Watch the full playthrough on YouTube](https://www.youtube.com/watch?v=HzTqmTQHU6M)**
+
 ## Running
 - `dist/NORRSKEN.ST` – 720 kB floppy image that starts the game automatically (emulator, Gotek or real floppy)
 - `dist/NORRSKEN.PRG` – the program itself, start it from the desktop
