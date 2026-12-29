@@ -1,0 +1,30 @@
+# NORRSKEN – a game for the Atari ST
+
+UFOs are stealing the northern lights ("norrsken" in Swedish). You are a moose with a jetpack. Save them!
+
+## Running
+- `dist/NORRSKEN.ST` – 720 kB floppy image that starts the game automatically (emulator, Gotek or real floppy)
+- `dist/NORRSKEN.PRG` – the program itself, start it from the desktop
+
+In Hatari: `hatari --joy1 keys dist/NORRSKEN.ST` (needs a TOS image; EmuTOS is free).
+Requires an ST/STE with at least 512 kB and a colour monitor.
+
+## Controls
+Joystick in port 1, or arrow keys + space. Hold fire for autofire. `P` = pause, `Esc` = back/quit.
+
+- Shoot down a whole wave and it drops a **cinnamon bun** (better weapon) or, every fourth time, **coffee** (extra life).
+- After seven waves the mothership arrives. Beat it on all five levels to save the northern lights.
+- The high score is saved to `NORRSKEN.HI` when you quit with `Esc` from the title screen.
+
+## Building
+`apt install gcc-m68k-linux-gnu mtools python3-pil`, then `make`.
+
+- `src/start.S` – startup, interrupts, drawing routines in 68000 assembly
+- `src/game.c` – game logic, sound player, title screen
+- `tools/gen.py` – all graphics, sky and music (edit here and run `make`)
+- `tools/elf2prg.py` – converts ELF to an Atari PRG
+
+`make EXTRA=-DAUTOPLAY=9901` builds a version where the autopilot plays the real game (used for the video).
+
+## License
+MIT, see `LICENSE`.

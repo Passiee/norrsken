@@ -1,0 +1,4 @@
+build/
+dist/*
+!dist/NORRSKEN.PRG
+!dist/NORRSKEN.ST
