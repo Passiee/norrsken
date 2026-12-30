@@ -6,6 +6,8 @@ UFOs are stealing the northern lights ("norrsken" in Swedish). You are a moose w
 
 **[Watch the full playthrough on YouTube](https://www.youtube.com/watch?v=HzTqmTQHU6M)**
 
+**[Play it in your browser](https://passiee.github.io/norrsken/)** – same game code, on computers and phones
+
 ## Running
 - `dist/NORRSKEN.ST` – 720 kB floppy image that starts the game automatically (emulator, Gotek or real floppy)
 - `dist/NORRSKEN.PRG` – the program itself, start it from the desktop
@@ -29,6 +31,12 @@ Joystick in port 1, or arrow keys + space. Hold fire for autofire. `P` = pause, 
 - `tools/elf2prg.py` – converts ELF to an Atari PRG
 
 `make EXTRA=-DAUTOPLAY=9901` builds a version where the autopilot plays the real game (used for the video).
+
+### Web version
+`apt install clang lld binaryen`, then `make web`. It compiles the same `src/game.c` to WebAssembly.
+
+- `web/platform.c` – replaces `src/start.S`: drawing routines, video chip and YM2149 sound chip
+- `docs/` – the web page, served by GitHub Pages. To try it locally: `python3 -m http.server -d docs`
 
 ## License
 MIT, see `LICENSE`.

@@ -1,7 +1,15 @@
 /* NORRSKEN - a game for the Atari ST. */
 #include "data.h"
+#ifdef WEB
+#include "../web/web.h"
+#else
 #define REG8(a)  (*(volatile u8 *)(a))
 #define REG16(a) (*(volatile u16 *)(a))
+#define PSG(r, v) do { REG8(0xffff8800) = (r); REG8(0xffff8802) = (v); } while (0)
+#define IDLE                                    /* the interrupts run while we spin */
+#define HALF(x) ((x) & 1)                       /* left half of a 16-pixel word comes first in memory */
+static inline s16 divs(long a, s16 b) { __asm__("divs.w %1,%0" : "+d"(a) : "d"(b) : "cc"); return a; }
+#endif
 #ifdef TEST
 #define NOINL __attribute__((noinline))
 #else
@@ -25,8 +33,7 @@ extern const u16 *volatile raster_ptr;
 void *memset(void *d, int c, unsigned long n) { u8 *p = d; while (n--) *p++ = c; return d; }
 void *memcpy(void *d, const void *s, unsigned long n) { u8 *p = d; const u8 *q = s; while (n--) *p++ = *q++; return d; }
 
-/* 32/16-bit hardware division, plus slow fallbacks gcc may ask for */
-static inline s16 divs(long a, s16 b) { __asm__("divs.w %1,%0" : "+d"(a) : "d"(b) : "cc"); return a; }
+/* slow 32-bit division gcc may ask for; divs() is the fast hardware one */
 static u32 udivmod(u32 a, u32 b, u32 *rem)
 {
     u32 q = 0, r = 0; s16 i;
@@ -37,7 +44,6 @@ long __divsi3(long a, long b) { u32 r, q = udivmod(ABS(a), ABS(b), &r); return (
 long __modsi3(long a, long b) { u32 r; udivmod(ABS(a), ABS(b), &r); return a < 0 ? -(long)r : (long)r; }
 
 /* ================================================================ sound */
-#define PSG(r, v) do { REG8(0xffff8800) = (r); REG8(0xffff8802) = (v); } while (0)
 enum { FX_NONE, FX_SHOT, FX_HIT, FX_BOOM, FX_PICK, FX_DIE };
 static const u8 fx_len[] = { 0, 6, 5, 18, 20, 50 };
 static volatile u8 fx, fx_t, music_on;
@@ -227,7 +233,7 @@ static void glyph(u8 *d, char ch, s16 c1, s16 c2, s16 bg)
 }
 static void text(u8 *base, s16 x, s16 y, const char *s, s16 c1, s16 c2, s16 bg)
 {
-    for (; *s; s++, x++) glyph(base + ytab[y] + (x >> 1) * 8 + (x & 1), *s, c1, c2, bg);
+    for (; *s; s++, x++) glyph(base + ytab[y] + (x >> 1) * 8 + HALF(x), *s, c1, c2, bg);
 }
 /* status panel: only draw characters that changed since last time in this buffer */
 static u16 hudc[2][80];
@@ -236,7 +242,7 @@ static void htext(s16 x, s16 y, const char *s, s16 c1, s16 c2)
     u16 *c = hudc[cur] + (y == 192 ? 40 : 0) + x;
     for (; *s; s++, x++, c++) {
         u16 k = (*s << 8) | (c1 << 4) | c2;
-        if (*c != k) { *c = k; glyph(back + ytab[y] + (x >> 1) * 8 + (x & 1), *s, c1, c2, 2); }
+        if (*c != k) { *c = k; glyph(back + ytab[y] + (x >> 1) * 8 + HALF(x), *s, c1, c2, 2); }
     }
 }
 static void text2(s16 x, s16 y, const char *s, s16 c1, s16 c2) { text(scr[0], x, y, s, c1, c2, 0); text(scr[1], x, y, s, c1, c2, 0); }
@@ -254,7 +260,7 @@ NOINL static s16 flip(void)                   /* show the finished frame, return
 {
     s16 n;
     set_scr(back);
-    { u16 v = vbl_count; while (vbl_count == v) ; }
+    { u16 v = vbl_count; while (vbl_count == v) IDLE; }
     n = vbl_count - last_vbl; last_vbl += n;
     cur ^= 1; back = scr[cur];
     return n > 4 ? 4 : n;
@@ -603,7 +609,7 @@ static s16 play(s16 is_demo)
     last_vbl = vbl_count;
     for (;;) {
         u8 in = read_input();
-        if (last_key == 0x01) { last_key = 0; if (!is_demo) while (keys[1]) ; return 1; }
+        if (last_key == 0x01) { last_key = 0; if (!is_demo) while (keys[1]) IDLE; return 1; }
         if (is_demo) {
             t += n;
             if ((in & FIRE) && !fire_was) return 1;
@@ -729,7 +735,7 @@ void game_main(void)
     raster_ptr = aurora;
     back = scr[0]; cur = 0;
     irq_install();
-    { u16 v = vbl_count; while (v == vbl_count) ; }
+    { u16 v = vbl_count; while (v == vbl_count) IDLE; }
     for (i = 0; i < 16; i++) REG16(0xffff8240 + i * 2) = 0;
     set_scr(scr[1]); REG8(0xffff8260) = 0; REG8(0xffff820a) = 2;
     for (i = 1; i < 16; i++) REG16(0xffff8240 + i * 2) = palette[i];
@@ -752,6 +758,9 @@ void game_main(void)
         for (;;) ;
 #endif
         if (newhi) hi_dirty = 1;
+#ifdef WEB
+        save_hiscore();                         /* a browser tab can be closed at any time */
+#endif
     }
     music_on = 0; clear_all(); irq_remove();
     PSG(7, 0xff); PSG(8, 0); PSG(9, 0); PSG(10, 0);

@@ -21,3 +21,12 @@ dist/NORRSKEN.ST: dist/NORRSKEN.PRG
 clean:
 	rm -rf $(B)
 .PHONY: all clean
+
+# ---- web version (needs clang, lld and binaryen): make web
+WASM = docs/norrsken.wasm
+WEBFLAGS = --target=wasm32 -O2 -nostdlib -ffreestanding -fno-builtin -fwrapv -fno-strict-aliasing -DWEB -Wall -Ibuild -Iweb $(EXTRA)
+web: $(WASM)
+$(WASM): src/game.c web/platform.c web/web.h $(B)/data.c
+	clang $(WEBFLAGS) -Wl,--no-entry -Wl,--allow-undefined -Wl,-z,stack-size=65536 -o $(B)/web.wasm src/game.c web/platform.c $(B)/data.c
+	wasm-opt -O2 --asyncify --pass-arg=asyncify-imports@env.wait_vbl $(B)/web.wasm -o $@
+.PHONY: web

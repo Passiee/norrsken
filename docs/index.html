@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>NORRSKEN – an Atari ST game in your browser</title>
+<meta name="description" content="UFOs are stealing the northern lights. You are a moose with a jetpack. Save them!">
+<meta name="theme-color" content="#000022">
+<meta property="og:title" content="NORRSKEN – an Atari ST game">
+<meta property="og:description" content="UFOs are stealing the northern lights. You are a moose with a jetpack. Save them!">
+<meta property="og:image" content="https://passiee.github.io/norrsken/screenshot.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫎</text></svg>">
+<style>
+:root{--ink:#abe;--dim:#88a;--hot:#ee4;--night:#002;--line:#446}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#screen{position:relative;line-height:0;flex:none}
+canvas{image-rendering:pixelated;display:block;background:url(screenshot.png) 0 0/100% 100%}
+#cover{position:absolute;inset:0;width:100%;border:0;cursor:pointer;color:#eee;font:inherit;line-height:1.5;background:#000022b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#cover b{color:var(--hot);font-size:1.4em;letter-spacing:.08em}
+#cover[hidden]{display:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;color:var(--dim)}
+#bar button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;min-height:40px;padding:0 14px}
+#bar button:hover{border-color:var(--ink)}
+#bar a{color:var(--ink);padding:8px}
+#keys{color:var(--dim)}
+#pad{display:none;touch-action:none}
+.touch #keys{display:none}
+.touch #pad{display:flex;justify-content:space-between;width:100%;padding:0 24px;flex:0 1 230px;align-items:center}
+#stick,#fire{width:150px;height:150px;border-radius:50%;border:2px solid var(--line);position:relative;touch-action:none;background:#0036}
+#knob{position:absolute;left:45px;top:45px;width:56px;height:56px;border-radius:50%;background:var(--dim)}
+#fire{display:grid;place-items:center;color:#fff;border-color:#c22;background:#c223;font-size:1.2em;width:130px;height:130px}
+#fire.on{background:#c22}
+@media (orientation:landscape){
+ .touch #pad{position:fixed;inset:auto 0 0 0;height:100%;padding:0 max(16px,env(safe-area-inset-left));pointer-events:none;align-items:flex-end;padding-bottom:20px}
+ .touch #stick,.touch #fire{pointer-events:auto;opacity:.65}
+ .touch #stick{width:130px;height:130px}.touch #knob{left:35px;top:35px}.touch #fire{width:110px;height:110px}
+ .touch #bar{position:fixed;top:4px;left:0;right:0;justify-content:flex-start;padding:0 12px;pointer-events:none}
+ .touch #esc{margin-right:auto}
+ .touch #bar>*{pointer-events:auto;opacity:.8}
+ .touch #bar a{display:none}
+}
+</style>
+</head>
+<body>
+<div id="screen"><canvas id="c" width="352" height="232"></canvas>
+<button id="cover"><b id="go">LOADING…</b><span id="sub"></span></button></div>
+<div id="pad"><div id="stick" aria-label="Joystick"><div id="knob"></div></div><div id="fire" role="button" aria-label="Fire">FIRE</div></div>
+<div id="bar"><span id="keys">Arrows + space · P pause · Esc menu</span>
+<button id="pause">Pause</button><button id="esc">Menu</button><button id="mute">Sound off</button><button id="full">Full screen</button>
+<a href="https://github.com/Passiee/norrsken">Atari ST version</a></div>
+<script src="game.js"></script>
+</body>
+</html>
